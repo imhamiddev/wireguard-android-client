@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="484" viewBox="0 0 960 484" role="img" aria-labelledby="t d">
+  <title id="t">Technology</title>
+  <desc id="d">Built with Kotlin, Jetpack Compose, Material 3, the wireguard-android tunnel library, ZXing and GitHub Actions. Android 8.0 or newer, universal APK with four ABIs, phone and tablet layouts.</desc>
+  <defs>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#222222" flood-opacity=".07"/></filter>
+  </defs>
+  <rect width="960" height="484" fill="#FAF9F6"/>
+  <rect x="48" y="47" width="6" height="20" rx="3" fill="#FF7A1A"/>
+  <text x="68" y="64" font-family="Inter, Arial, Helvetica, sans-serif" fill="#77746F" font-size="13" font-weight="700" letter-spacing="2.2">UNDER THE HOOD</text>
+  <text x="48" y="118" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="38" font-weight="800" letter-spacing="-1.6">Built on the official</text>
+  <text x="48" y="164" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="38" font-weight="800" letter-spacing="-1.6">WireGuard library.</text>
+  <rect x="48" y="214" width="87" height="34" rx="17" fill="#F0EEE9"/>
+  <text x="91.5" y="236" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" fill="#57534E" font-size="12" font-weight="700" letter-spacing="1">KOTLIN</text>
+  <rect x="147" y="214" width="165" height="34" rx="17" fill="#F0EEE9"/>
+  <text x="229.5" y="236" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" fill="#57534E" font-size="12" font-weight="700" letter-spacing="1">JETPACK COMPOSE</text>
+  <rect x="324" y="214" width="122" height="34" rx="17" fill="#F0EEE9"/>
+  <text x="385.0" y="236" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" fill="#57534E" font-size="12" font-weight="700" letter-spacing="1">MATERIAL 3</text>
+  <rect x="458" y="214" width="242" height="34" rx="17" fill="#FFF0E5"/>
+  <text x="579.0" y="236" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" fill="#D95E0A" font-size="12" font-weight="700" letter-spacing="1">WIREGUARD-ANDROID TUNNEL</text>
+  <rect x="712" y="214" width="173" height="34" rx="17" fill="#F0EEE9"/>
+  <text x="798.5" y="236" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" fill="#57534E" font-size="12" font-weight="700" letter-spacing="1">ZXING QR SCANNER</text>
+  <rect x="48" y="262" width="182" height="34" rx="17" fill="#F0EEE9"/>
+  <text x="139.0" y="284" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" fill="#57534E" font-size="12" font-weight="700" letter-spacing="1">GITHUB ACTIONS CI</text>
+  <g filter="url(#s)"><rect x="48" y="332" width="272" height="104" rx="18" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
+  <text x="70" y="370" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="20" font-weight="800" letter-spacing="-.4">Android 8.0+</text>
+  <text x="70" y="394" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="12.5" font-weight="500">minSdk 26</text>
+  <g filter="url(#s)"><rect x="344" y="332" width="272" height="104" rx="18" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
+  <text x="366" y="370" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="20" font-weight="800" letter-spacing="-.4">4 ABIs</text>
+  <text x="366" y="394" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="12.5" font-weight="500">arm64-v8a, armeabi-v7a,</text>
+  <text x="366" y="412" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="12.5" font-weight="500">x86, x86_64</text>
+  <g filter="url(#s)"><rect x="640" y="332" width="272" height="104" rx="18" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
+  <text x="662" y="370" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="20" font-weight="800" letter-spacing="-.4">Phone + tablet</text>
+  <text x="662" y="394" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="12.5" font-weight="500">Navigation bar or rail,</text>
+  <text x="662" y="412" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="12.5" font-weight="500">two-pane layout on wide screens</text>
+</svg>
