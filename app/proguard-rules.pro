@@ -1,3 +1,5 @@
 -keep class com.wireguard.** { *; }
 -keepclassmembers class * { native <methods>; }
 -dontwarn com.google.zxing.**
+-dontwarn javax.annotation.**
+-dontwarn javax.annotation.meta.**
