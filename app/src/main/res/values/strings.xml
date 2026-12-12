@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WG Client</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_usage">Usage</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_disconnecting">Disconnecting…</string>
+    <string name="tap_to_connect">Tap to connect</string>
+
+    <string name="no_config_title">No configs yet</string>
+    <string name="no_config_body">Add a WireGuard config by scanning a QR code or importing a file.</string>
+    <string name="add_config">Add config</string>
+    <string name="scan_qr">Scan QR code</string>
+    <string name="scan_prompt">Point the camera at a WireGuard QR code</string>
+    <string name="import_file">Import from file</string>
+    <string name="paste_config">Paste config</string>
+    <string name="paste_from_clipboard">Paste from clipboard</string>
+
+    <string name="download">Download</string>
+    <string name="upload">Upload</string>
+    <string name="today">Today</string>
+    <string name="configs">Configs</string>
+    <string name="remaining">Remaining</string>
+    <string name="used">Used</string>
+    <string name="used_of">%1$s of %2$s used</string>
+    <string name="remaining_of">%1$s left of %2$s</string>
+    <string name="used_tracked">%1$s used (tracked by app)</string>
+    <string name="quota_exceeded">Data limit reached</string>
+
+    <string name="import_title">New config</string>
+    <string name="name">Name</string>
+    <string name="default_config_name">Config %1$d</string>
+    <string name="volume">Data volume</string>
+    <string name="amount">Amount</string>
+    <string name="volume_detected">Volume was detected from the config. You can change it.</string>
+    <string name="volume_manual_hint">No volume found in the config. Enter it manually and the app will track usage from now on.</string>
+    <string name="no_limit">No limit / unknown</string>
+    <string name="add">Add</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="done">Done</string>
+    <string name="invalid_config">Invalid config: %1$s</string>
+    <string name="connect_failed">Couldn\'t connect: %1$s</string>
+    <string name="file_read_failed">Couldn\'t read the file</string>
+
+    <string name="edit_title">Edit config</string>
+    <string name="delete">Delete</string>
+    <string name="delete_confirm">Delete this config?</string>
+    <string name="used_so_far">Used so far</string>
+    <string name="reset_usage">Reset usage</string>
+    <string name="split_tunnel">Split tunneling</string>
+    <string name="split_off">Off (all apps)</string>
+    <string name="split_include">Only selected</string>
+    <string name="split_exclude">Except selected</string>
+    <string name="split_include_hint">Only the selected apps use the VPN.</string>
+    <string name="split_exclude_hint">Selected apps bypass the VPN.</string>
+    <string name="choose_apps">Choose apps (%1$d)</string>
+    <string name="search_apps">Search apps</string>
+
+    <string name="usage_title">Data usage</string>
+    <string name="last_7_days">Last 7 days</string>
+    <string name="total">Total</string>
+    <string name="per_config">By config</string>
+    <string name="no_usage">No usage recorded yet</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_en">English</string>
+    <string name="lang_fa">فارسی</string>
+    <string name="about">About</string>
+    <string name="about_body">Open-source WireGuard client built on the official wireguard-android tunnel library.</string>
+
+    <string name="notif_channel">VPN status</string>
+    <string name="notif_connected">Connected · %1$s</string>
+    <string name="notif_disconnect">Disconnect</string>
+
+    <string name="unit_b">B</string>
+    <string name="unit_kb">KB</string>
+    <string name="unit_mb">MB</string>
+    <string name="unit_gb">GB</string>
+    <string name="unit_tb">TB</string>
+    <string name="per_second">%1$s/s</string>
+</resources>

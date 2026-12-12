@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">کلاینت WG</string>
+    <string name="nav_home">خانه</string>
+    <string name="nav_usage">مصرف</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <string name="status_disconnected">قطع</string>
+    <string name="status_connecting">در حال اتصال…</string>
+    <string name="status_connected">متصل</string>
+    <string name="status_disconnecting">در حال قطع…</string>
+    <string name="tap_to_connect">برای اتصال لمس کنید</string>
+
+    <string name="no_config_title">هنوز کانفیگی اضافه نشده</string>
+    <string name="no_config_body">با اسکن QR یا وارد کردن فایل، یک کانفیگ وایرگارد اضافه کنید.</string>
+    <string name="add_config">افزودن کانفیگ</string>
+    <string name="scan_qr">اسکن QR</string>
+    <string name="scan_prompt">دوربین را روی QR کد وایرگارد بگیرید</string>
+    <string name="import_file">وارد کردن از فایل</string>
+    <string name="paste_config">چسباندن کانفیگ</string>
+    <string name="paste_from_clipboard">چسباندن از کلیپ‌بورد</string>
+
+    <string name="download">دانلود</string>
+    <string name="upload">آپلود</string>
+    <string name="today">امروز</string>
+    <string name="configs">کانفیگ‌ها</string>
+    <string name="remaining">باقی‌مانده</string>
+    <string name="used">مصرف‌شده</string>
+    <string name="used_of">%1$s از %2$s مصرف شده</string>
+    <string name="remaining_of">%1$s از %2$s باقی مانده</string>
+    <string name="used_tracked">%1$s مصرف شده (محاسبه توسط برنامه)</string>
+    <string name="quota_exceeded">حجم تمام شده است</string>
+
+    <string name="import_title">کانفیگ جدید</string>
+    <string name="name">نام</string>
+    <string name="default_config_name">کانفیگ %1$d</string>
+    <string name="volume">حجم</string>
+    <string name="amount">مقدار</string>
+    <string name="volume_detected">حجم از روی کانفیگ تشخیص داده شد. می‌توانید تغییرش دهید.</string>
+    <string name="volume_manual_hint">حجم در کانفیگ پیدا نشد. دستی وارد کنید تا برنامه از این به بعد مصرف را محاسبه کند.</string>
+    <string name="no_limit">بدون محدودیت / نامشخص</string>
+    <string name="add">افزودن</string>
+    <string name="save">ذخیره</string>
+    <string name="cancel">انصراف</string>
+    <string name="back">بازگشت</string>
+    <string name="done">تمام</string>
+    <string name="invalid_config">کانفیگ نامعتبر: %1$s</string>
+    <string name="connect_failed">اتصال برقرار نشد: %1$s</string>
+    <string name="file_read_failed">خواندن فایل ممکن نشد</string>
+
+    <string name="edit_title">ویرایش کانفیگ</string>
+    <string name="delete">حذف</string>
+    <string name="delete_confirm">این کانفیگ حذف شود؟</string>
+    <string name="used_so_far">مصرف تا امروز</string>
+    <string name="reset_usage">صفر کردن مصرف</string>
+    <string name="split_tunnel">تونل تفکیکی (Split tunnel)</string>
+    <string name="split_off">خاموش (همه برنامه‌ها)</string>
+    <string name="split_include">فقط انتخابی‌ها</string>
+    <string name="split_exclude">به جز انتخابی‌ها</string>
+    <string name="split_include_hint">فقط برنامه‌های انتخاب‌شده از VPN استفاده می‌کنند.</string>
+    <string name="split_exclude_hint">برنامه‌های انتخاب‌شده بدون VPN کار می‌کنند.</string>
+    <string name="choose_apps">انتخاب برنامه‌ها (%1$d)</string>
+    <string name="search_apps">جستجوی برنامه</string>
+
+    <string name="usage_title">مصرف داده</string>
+    <string name="last_7_days">۷ روز اخیر</string>
+    <string name="total">مجموع</string>
+    <string name="per_config">به تفکیک کانفیگ</string>
+    <string name="no_usage">هنوز مصرفی ثبت نشده</string>
+
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_theme">پوسته</string>
+    <string name="theme_system">سیستم</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تاریک</string>
+    <string name="settings_language">زبان</string>
+    <string name="lang_system">سیستم</string>
+    <string name="lang_en">English</string>
+    <string name="lang_fa">فارسی</string>
+    <string name="about">درباره</string>
+    <string name="about_body">کلاینت متن‌باز وایرگارد، ساخته‌شده روی کتابخانه رسمی wireguard-android.</string>
+
+    <string name="notif_channel">وضعیت VPN</string>
+    <string name="notif_connected">متصل · %1$s</string>
+    <string name="notif_disconnect">قطع اتصال</string>
+
+    <string name="unit_b">بایت</string>
+    <string name="unit_kb">کیلوبایت</string>
+    <string name="unit_mb">مگابایت</string>
+    <string name="unit_gb">گیگابایت</string>
+    <string name="unit_tb">ترابایت</string>
+    <string name="per_second">%1$s در ثانیه</string>
+</resources>
