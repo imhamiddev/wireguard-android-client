@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="652" viewBox="0 0 960 652" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="868" viewBox="0 0 960 868" role="img" aria-labelledby="t d">
   <title id="t">Features</title>
-  <desc id="d">Six features: import by QR, file or paste; data volume tracking; split tunneling; live speed; daily usage; light and dark themes with English and Persian.</desc>
+  <desc id="d">Nine features: import by QR, file or paste; data volume with alerts and resets; split tunneling by app, domain or IP; live speed; daily usage; latency test; kill switch guide and Quick Settings tile; light and dark themes in English and Persian; verified updates.</desc>
   <defs>
     <filter id="s" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#222222" flood-opacity=".07"/></filter>
   </defs>
-  <rect width="960" height="652" fill="#FAF9F6"/>
+  <rect width="960" height="868" fill="#FAF9F6"/>
   <rect x="48" y="47" width="6" height="20" rx="3" fill="#FF7A1A"/>
   <text x="68" y="64" font-family="Inter, Arial, Helvetica, sans-serif" fill="#77746F" font-size="13" font-weight="700" letter-spacing="2.2">FEATURES</text>
   <text x="48" y="118" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="38" font-weight="800" letter-spacing="-1.6">Everything a WireGuard</text>
@@ -19,15 +19,15 @@
   <circle cx="394" cy="244" r="26" fill="#FFF0E5"/>
   <path d="M382 252A13 13 0 1 1 406 252" fill="none" stroke="#FF7A1A" stroke-width="2.6" stroke-linecap="round"/><path d="M394 252L400 240" stroke="#FF7A1A" stroke-width="2.6" stroke-linecap="round"/><circle cx="394" cy="252" r="2.6" fill="#FF7A1A"/>
   <text x="368" y="304" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="18" font-weight="700" letter-spacing="-.3">Know your data</text>
-  <text x="368" y="330" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Reads a limit from config</text>
-  <text x="368" y="350" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">comments, or you enter it once.</text>
-  <text x="368" y="370" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">The app tracks the rest.</text>
+  <text x="368" y="330" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Set or detect a data volume.</text>
+  <text x="368" y="350" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Alerts at 80% and 100%, with</text>
+  <text x="368" y="370" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">monthly or N-day resets.</text>
   <g filter="url(#s)"><rect x="640" y="196" width="272" height="192" rx="20" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
   <circle cx="690" cy="244" r="26" fill="#FFF0E5"/>
   <path d="M678 244H688C693 244 693 235 698 235H703M688 244C693 244 693 253 698 253H703" fill="none" stroke="#FF7A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="678" cy="244" r="2.6" fill="#FF7A1A"/>
   <text x="664" y="304" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="18" font-weight="700" letter-spacing="-.3">Split tunneling</text>
-  <text x="664" y="330" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Route only selected apps</text>
-  <text x="664" y="350" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">through the VPN, or everything</text>
+  <text x="664" y="330" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Route by app, domain or IP:</text>
+  <text x="664" y="350" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">only these, or everything</text>
   <text x="664" y="370" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">except them.</text>
   <g filter="url(#s)"><rect x="48" y="412" width="272" height="192" rx="20" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
   <circle cx="98" cy="460" r="26" fill="#FFF0E5"/>
@@ -44,9 +44,30 @@
   <text x="368" y="566" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">and consumption per config.</text>
   <g filter="url(#s)"><rect x="640" y="412" width="272" height="192" rx="20" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
   <circle cx="690" cy="460" r="26" fill="#FFF0E5"/>
-  <circle cx="690" cy="460" r="12" fill="none" stroke="#FF7A1A" stroke-width="2.6"/><path d="M690 448A12 12 0 0 1 690 472Z" fill="#FF7A1A"/>
-  <text x="664" y="520" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="18" font-weight="700" letter-spacing="-.3">Light, dark, bilingual</text>
-  <text x="664" y="546" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Light and dark themes. English</text>
-  <text x="664" y="566" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">and Persian with a full RTL</text>
-  <text x="664" y="586" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">layout.</text>
+  <path d="M677 462H684L688 450L693 472L697 462H703" fill="none" stroke="#FF7A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="664" y="520" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="18" font-weight="700" letter-spacing="-.3">Latency test</text>
+  <text x="664" y="546" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Ping every endpoint, then</text>
+  <text x="664" y="566" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">measure latency, jitter and</text>
+  <text x="664" y="586" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">loss through the tunnel.</text>
+  <g filter="url(#s)"><rect x="48" y="628" width="272" height="192" rx="20" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
+  <circle cx="98" cy="676" r="26" fill="#FFF0E5"/>
+  <path d="M98 663L109 668V677C109 684 104 688 98 690C92 688 87 684 87 677V668Z" fill="none" stroke="#FF7A1A" stroke-width="2.6" stroke-linejoin="round"/><path d="M94 677L97 681L103 673" fill="none" stroke="#FF7A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="72" y="736" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="18" font-weight="700" letter-spacing="-.3">Kill switch and tile</text>
+  <text x="72" y="762" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Guided setup for Android's</text>
+  <text x="72" y="782" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Always-on lockdown, plus a</text>
+  <text x="72" y="802" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Quick Settings tile.</text>
+  <g filter="url(#s)"><rect x="344" y="628" width="272" height="192" rx="20" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
+  <circle cx="394" cy="676" r="26" fill="#FFF0E5"/>
+  <circle cx="394" cy="676" r="12" fill="none" stroke="#FF7A1A" stroke-width="2.6"/><path d="M394 664A12 12 0 0 1 394 688Z" fill="#FF7A1A"/>
+  <text x="368" y="736" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="18" font-weight="700" letter-spacing="-.3">Light, dark, bilingual</text>
+  <text x="368" y="762" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Light and dark themes. English</text>
+  <text x="368" y="782" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">and Persian with a full RTL</text>
+  <text x="368" y="802" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">layout.</text>
+  <g filter="url(#s)"><rect x="640" y="628" width="272" height="192" rx="20" fill="#FFFFFF" stroke="#EAE8E3" stroke-width="1.5"/></g>
+  <circle cx="690" cy="676" r="26" fill="#FFF0E5"/>
+  <path d="M701 673A12 12 0 1 0 702 680" fill="none" stroke="#FF7A1A" stroke-width="2.6" stroke-linecap="round"/><path d="M702 665V673H694" fill="none" stroke="#FF7A1A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="664" y="736" font-family="Inter, Arial, Helvetica, sans-serif" fill="#171717" font-size="18" font-weight="700" letter-spacing="-.3">Verified updates</text>
+  <text x="664" y="762" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">Checks GitHub releases and</text>
+  <text x="664" y="782" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">installs only if the SHA-256</text>
+  <text x="664" y="802" font-family="Inter, Arial, Helvetica, sans-serif" fill="#44413D" font-size="13.5" font-weight="500">checksum matches.</text>
 </svg>

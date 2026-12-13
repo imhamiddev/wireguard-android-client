@@ -48,6 +48,19 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain testDebugUnitTest assembleRelease 2>&1 | tee build.log
 
+      - name: Test summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          t = f = e = s = 0
+          for p in glob.glob("app/build/test-results/**/*.xml", recursive=True):
+              r = ET.parse(p).getroot()
+              t += int(r.get("tests", 0)); f += int(r.get("failures", 0))
+              e += int(r.get("errors", 0)); s += int(r.get("skipped", 0))
+          print(f"::notice title=Unit tests::{t} tests, {f} failures, {e} errors, {s} skipped")
+          PY
+
       - name: Summarize build errors
         if: failure()
         run: |
