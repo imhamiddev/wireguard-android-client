@@ -90,4 +90,56 @@
     <string name="unit_gb">گیگابایت</string>
     <string name="unit_tb">ترابایت</string>
     <string name="per_second">%1$s در ثانیه</string>
+
+    <string name="latency_test">تست تأخیر</string>
+    <string name="latency_testing">در حال تست…</string>
+    <string name="latency_ms">%1$d میلی‌ثانیه</string>
+    <string name="latency_timeout">بدون پاسخ</string>
+    <string name="latency_detail">تأخیر %1$d میلی‌ثانیه · جیتر %2$d · افت %3$d%%</string>
+    <string name="latency_tap">برای اندازه‌گیری تأخیر لمس کنید</string>
+    <string name="latency_failed">تأخیر: بدون پاسخ</string>
+
+    <string name="reset_title">بازنشانی حجم</string>
+    <string name="reset_off">خاموش</string>
+    <string name="reset_monthly">ماهانه</string>
+    <string name="reset_days">هر N روز</string>
+    <string name="reset_day_of_month">روز ماه (۱ تا ۳۱)</string>
+    <string name="reset_every_days">تعداد روز</string>
+    <string name="reset_next">بازنشانی در %1$s</string>
+    <string name="auto_disconnect">با تمام شدن حجم، خودکار قطع شود</string>
+
+    <string name="alerts_channel">هشدار حجم</string>
+    <string name="alert_80_title">حجم رو به اتمام است</string>
+    <string name="alert_80_text">%1$s: %2$s باقی مانده.</string>
+    <string name="alert_100_title">حجم تمام شد</string>
+    <string name="alert_100_text">حجم %1$s به پایان رسید.</string>
+    <string name="alert_disconnected">اتصال به‌طور خودکار قطع شد.</string>
+
+    <string name="route_title">دامنه‌ها و IPها</string>
+    <string name="route_off">خاموش</string>
+    <string name="route_include">فقط این‌ها</string>
+    <string name="route_exclude">به جز این‌ها</string>
+    <string name="route_hint_include">فقط این دامنه‌ها و IPها از VPN عبور می‌کنند.</string>
+    <string name="route_hint_exclude">این دامنه‌ها و IPها بدون VPN کار می‌کنند.</string>
+    <string name="route_rules_label">هر مورد در یک خط، مثل example.com یا 192.168.0.0/16</string>
+    <string name="route_invalid">مورد نامعتبر: %1$s</string>
+    <string name="route_resolve_note">دامنه‌ها در هر بار اتصال به آدرس IP تبدیل می‌شوند.</string>
+
+    <string name="kill_title">کیل سوییچ</string>
+    <string name="kill_body">گزینه‌ی «VPN همیشه روشن» اندروید همراه با «مسدود کردن اتصال‌های بدون VPN»، با قطع شدن تونل کل ترافیک را می‌بندد. تنظیمات VPN را باز کنید، روی چرخ‌دنده‌ی کنار این برنامه بزنید و هر دو گزینه را روشن کنید.</string>
+    <string name="kill_button">باز کردن تنظیمات VPN</string>
+    <string name="kill_note">وقتی VPN همیشه‌روشن اجرا شود، کانفیگ انتخاب‌شده خودکار وصل می‌شود.</string>
+
+    <string name="update_title">به‌روزرسانی</string>
+    <string name="update_check">بررسی به‌روزرسانی</string>
+    <string name="update_checking">در حال بررسی…</string>
+    <string name="update_uptodate">برنامه به‌روز است.</string>
+    <string name="update_available">نسخه‌ی %1$s موجود است</string>
+    <string name="update_download">دانلود</string>
+    <string name="update_downloading">در حال دانلود… %1$s</string>
+    <string name="update_ready">آماده‌ی نصب (SHA-256 تأیید شد)</string>
+    <string name="update_install">نصب</string>
+    <string name="update_failed">به‌روزرسانی ناموفق بود: %1$s</string>
+    <string name="update_auto">بررسی خودکار</string>
+    <string name="version_label">نسخه‌ی %1$s</string>
 </resources>

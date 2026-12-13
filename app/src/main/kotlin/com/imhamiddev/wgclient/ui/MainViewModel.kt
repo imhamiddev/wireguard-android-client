@@ -9,7 +9,18 @@ import com.imhamiddev.wgclient.R
 import com.imhamiddev.wgclient.WgApp
 import com.imhamiddev.wgclient.data.QuotaDetector
 import com.imhamiddev.wgclient.data.TunnelEntry
+import com.imhamiddev.wgclient.update.UpdateUi
+import com.imhamiddev.wgclient.update.Updater
+import com.imhamiddev.wgclient.vpn.Latency
+import com.imhamiddev.wgclient.vpn.LatencyResult
 import com.imhamiddev.wgclient.vpn.Status
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import java.io.File
 import com.wireguard.config.Config
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -40,9 +51,97 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _messages = MutableSharedFlow<UiMessage>(extraBufferCapacity = 8)
     val messages: SharedFlow<UiMessage> = _messages.asSharedFlow()
 
+    // ---- latency ------------------------------------------------------------------------
+
+    private val _latencies = MutableStateFlow<Map<String, LatencyResult>>(emptyMap())
+    val latencies: StateFlow<Map<String, LatencyResult>> = _latencies.asStateFlow()
+    private val _tunnelLatency = MutableStateFlow<LatencyResult?>(null)
+    val tunnelLatency: StateFlow<LatencyResult?> = _tunnelLatency.asStateFlow()
+    private val _testing = MutableStateFlow(false)
+    val testing: StateFlow<Boolean> = _testing.asStateFlow()
+
+    /** Connected: measures through the tunnel. Disconnected: measures every config's endpoint. */
+    fun testLatency() {
+        if (_testing.value) return
+        viewModelScope.launch {
+            _testing.value = true
+            try {
+                if (vpn.value.status == Status.CONNECTED) {
+                    _tunnelLatency.value = Latency.throughTunnel()
+                } else {
+                    val results = tunnels.value.map { t ->
+                        async { t.id to t.endpointHost?.let { Latency.endpoint(it) } }
+                    }.awaitAll()
+                    _latencies.value = results.mapNotNull { (id, r) -> r?.let { id to it } }.toMap()
+                }
+            } finally {
+                _testing.value = false
+            }
+        }
+    }
+
+    // ---- updates ------------------------------------------------------------------------
+
+    private val _update = MutableStateFlow<UpdateUi>(UpdateUi.Idle)
+    val update: StateFlow<UpdateUi> = _update.asStateFlow()
+    val autoUpdate: Boolean get() = store.autoUpdate
+    fun setAutoUpdate(v: Boolean) { store.autoUpdate = v }
+
+    val versionName: String by lazy {
+        val app = getApplication<Application>()
+        runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull() ?: "?"
+    }
+
+    fun checkUpdate(manual: Boolean) {
+        val cur = _update.value
+        if (cur is UpdateUi.Checking || cur is UpdateUi.Downloading) return
+        viewModelScope.launch {
+            if (manual) _update.value = UpdateUi.Checking
+            runCatching { Updater.check(versionName) }
+                .onSuccess { info ->
+                    store.lastUpdateCheck = System.currentTimeMillis()
+                    _update.value = when {
+                        info != null -> UpdateUi.Available(info)
+                        manual -> UpdateUi.UpToDate
+                        else -> UpdateUi.Idle
+                    }
+                }
+                .onFailure { _update.value = if (manual) UpdateUi.Failed(it.message ?: it.javaClass.simpleName) else UpdateUi.Idle }
+        }
+    }
+
+    fun downloadUpdate() {
+        val info = (_update.value as? UpdateUi.Available)?.info ?: return
+        viewModelScope.launch {
+            _update.value = UpdateUi.Downloading(info, 0f)
+            runCatching { Updater.download(getApplication(), info) { p -> _update.value = UpdateUi.Downloading(info, p) } }
+                .onSuccess { _update.value = UpdateUi.Ready(info, it) }
+                .onFailure { _update.value = UpdateUi.Failed(it.message ?: it.javaClass.simpleName) }
+        }
+    }
+
+    fun installUpdate() {
+        val ready = _update.value as? UpdateUi.Ready ?: return
+        Updater.install(getApplication(), ready.file)
+    }
+
     init {
         viewModelScope.launch {
             wg.vpn.errors.collect { _messages.tryEmit(UiMessage(R.string.connect_failed, listOf(it))) }
+        }
+        // Measure once shortly after connecting; cancelled if the state changes meanwhile.
+        viewModelScope.launch {
+            vpn.map { it.status }.distinctUntilChanged().collectLatest { s ->
+                if (s == Status.CONNECTED) {
+                    delay(2500)
+                    _tunnelLatency.value = Latency.throughTunnel(3)
+                } else if (s == Status.DISCONNECTED) {
+                    _tunnelLatency.value = null
+                }
+            }
+        }
+        if (store.autoUpdate && System.currentTimeMillis() - store.lastUpdateCheck > 24L * 3600 * 1000) {
+            checkUpdate(manual = false)
         }
     }
 
@@ -122,10 +221,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun connectSelected() {
-        val id = selectedId.value ?: return
-        tunnels.value.firstOrNull { it.id == id }?.let { wg.vpn.connect(it) }
-    }
+    fun connectSelected() = wg.connectSelected()
 
     fun disconnect() = wg.vpn.disconnect()
 

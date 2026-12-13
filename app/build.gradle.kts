@@ -12,8 +12,8 @@ android {
         applicationId = "com.imhamiddev.wgclient"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         resourceConfigurations += listOf("en", "fa")
     }
 
@@ -52,6 +52,10 @@ android {
 
     lint { checkReleaseBuilds = false }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/DEPENDENCIES")
     }
@@ -78,4 +82,7 @@ dependencies {
 
     implementation("com.wireguard.android:tunnel:1.0.20230706")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20231013")
 }

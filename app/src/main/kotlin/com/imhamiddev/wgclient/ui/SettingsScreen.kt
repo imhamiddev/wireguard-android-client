@@ -32,6 +32,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.imhamiddev.wgclient.R
+import com.imhamiddev.wgclient.update.UpdateUi
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.provider.Settings
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,6 +60,9 @@ fun SettingsScreen(vm: MainViewModel, padding: PaddingValues) {
         }
     }
     var currentLang by remember { mutableStateOf(lang) }
+    val ctx = LocalContext.current
+    val update by vm.update.collectAsStateWithLifecycle()
+    var autoUpdate by remember { mutableStateOf(vm.autoUpdate) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
@@ -83,10 +100,57 @@ fun SettingsScreen(vm: MainViewModel, padding: PaddingValues) {
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.kill_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.kill_body), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.kill_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { ctx.startActivity(Intent(Settings.ACTION_VPN_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) {
+                    Text(stringResource(R.string.kill_button))
+                }
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth().staggeredEnter(3),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        ) {
+            Column(Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.update_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.update_auto), Modifier.weight(1f))
+                    Switch(autoUpdate, { autoUpdate = it; vm.setAutoUpdate(it) })
+                }
+                val msg = when (val u = update) {
+                    is UpdateUi.UpToDate -> stringResource(R.string.update_uptodate)
+                    is UpdateUi.Checking -> stringResource(R.string.update_checking)
+                    is UpdateUi.Available -> stringResource(R.string.update_available, u.info.version)
+                    is UpdateUi.Ready -> stringResource(R.string.update_ready)
+                    is UpdateUi.Failed -> stringResource(R.string.update_failed, u.message)
+                    else -> null
+                }
+                if (msg != null) Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = { vm.checkUpdate(manual = true) }, enabled = update !is UpdateUi.Checking && update !is UpdateUi.Downloading) {
+                        if (update is UpdateUi.Checking) {
+                            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.size(8.dp))
+                        }
+                        Text(stringResource(R.string.update_check))
+                    }
+                    if (update is UpdateUi.Available) Button(onClick = vm::downloadUpdate) { Text(stringResource(R.string.update_download)) }
+                    if (update is UpdateUi.Ready) Button(onClick = vm::installUpdate) { Text(stringResource(R.string.update_install)) }
+                }
+            }
+        }
+        Card(
+            Modifier.fillMaxWidth().staggeredEnter(4),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.about), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
-                Text("v1.0.0 · github.com/imhamiddev/wireguard-android-client", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.version_label, vm.versionName) + " · github.com/imhamiddev/wireguard-android-client", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

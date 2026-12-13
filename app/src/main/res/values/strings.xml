@@ -90,4 +90,56 @@
     <string name="unit_gb">GB</string>
     <string name="unit_tb">TB</string>
     <string name="per_second">%1$s/s</string>
+
+    <string name="latency_test">Test latency</string>
+    <string name="latency_testing">Testing…</string>
+    <string name="latency_ms">%1$d ms</string>
+    <string name="latency_timeout">Timeout</string>
+    <string name="latency_detail">Latency %1$d ms · jitter %2$d ms · loss %3$d%%</string>
+    <string name="latency_tap">Tap to measure latency</string>
+    <string name="latency_failed">Latency: no response</string>
+
+    <string name="reset_title">Volume reset</string>
+    <string name="reset_off">Off</string>
+    <string name="reset_monthly">Monthly</string>
+    <string name="reset_days">Every N days</string>
+    <string name="reset_day_of_month">Day of month (1–31)</string>
+    <string name="reset_every_days">Number of days</string>
+    <string name="reset_next">Resets on %1$s</string>
+    <string name="auto_disconnect">Disconnect automatically when the volume is used up</string>
+
+    <string name="alerts_channel">Data alerts</string>
+    <string name="alert_80_title">Data almost used up</string>
+    <string name="alert_80_text">%1$s: %2$s left.</string>
+    <string name="alert_100_title">Data limit reached</string>
+    <string name="alert_100_text">%1$s has used its full volume.</string>
+    <string name="alert_disconnected">Disconnected automatically.</string>
+
+    <string name="route_title">Domains and IPs</string>
+    <string name="route_off">Off</string>
+    <string name="route_include">Only these</string>
+    <string name="route_exclude">Except these</string>
+    <string name="route_hint_include">Only these domains and IPs go through the VPN.</string>
+    <string name="route_hint_exclude">These domains and IPs bypass the VPN.</string>
+    <string name="route_rules_label">One per line, e.g. example.com or 192.168.0.0/16</string>
+    <string name="route_invalid">Invalid entry: %1$s</string>
+    <string name="route_resolve_note">Domains are resolved to IP addresses each time you connect.</string>
+
+    <string name="kill_title">Kill switch</string>
+    <string name="kill_body">Android\'s Always-on VPN with \"Block connections without VPN\" cuts all traffic if the tunnel drops. Open the VPN settings, tap the gear next to this app and turn both options on.</string>
+    <string name="kill_button">Open VPN settings</string>
+    <string name="kill_note">When Always-on starts the VPN, the selected config connects automatically.</string>
+
+    <string name="update_title">Updates</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_uptodate">You\'re up to date.</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_download">Download</string>
+    <string name="update_downloading">Downloading… %1$s</string>
+    <string name="update_ready">Ready to install (SHA-256 verified)</string>
+    <string name="update_install">Install</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="update_auto">Check automatically</string>
+    <string name="version_label">Version %1$s</string>
 </resources>

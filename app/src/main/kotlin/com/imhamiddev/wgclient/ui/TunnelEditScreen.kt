@@ -69,6 +69,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imhamiddev.wgclient.R
 import com.imhamiddev.wgclient.data.DataUnit
 import com.imhamiddev.wgclient.data.QuotaDetector
+import com.imhamiddev.wgclient.data.ResetPeriod
+import com.imhamiddev.wgclient.data.ResetPolicy
+import com.imhamiddev.wgclient.data.RouteMode
+import com.imhamiddev.wgclient.vpn.RouteSplit
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import java.time.LocalDate
 import com.imhamiddev.wgclient.data.SplitMode
 import com.imhamiddev.wgclient.data.TunnelEntry
 import kotlinx.coroutines.Dispatchers
@@ -95,6 +104,13 @@ fun TunnelEditScreen(vm: MainViewModel, id: String, snackbar: SnackbarHostState,
     var usedAmount by remember(id) { mutableStateOf(fmtAmount(entry.usedBytes, DataUnit.best(entry.usedBytes))) }
     var mode by remember(id) { mutableStateOf(entry.splitMode) }
     var apps by remember(id) { mutableStateOf(entry.splitApps) }
+    var resetPeriod by remember(id) { mutableStateOf(entry.resetPeriod) }
+    var resetValue by remember(id) { mutableStateOf(entry.resetValue.toString()) }
+    var autoDisconnect by remember(id) { mutableStateOf(entry.autoDisconnect) }
+    var routeMode by remember(id) { mutableStateOf(entry.routeMode) }
+    var routeText by remember(id) { mutableStateOf(entry.routeRules.joinToString("\n")) }
+    val scope = rememberCoroutineScope()
+    val invalidFmt = stringResource(R.string.route_invalid)
     var picking by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
 
@@ -105,16 +121,33 @@ fun TunnelEditScreen(vm: MainViewModel, id: String, snackbar: SnackbarHostState,
         val u = QuotaDetector.parseDecimal(usedAmount)
         val quotaBytes = if (unlimited || q == null || q <= 0) 0L else (q * quotaUnit.bytes).toLong()
         val usedBytes = if (u == null || u < 0) 0L else (u * usedUnit.bytes).toLong()
-        vm.update(
-            entry.copy(
-                name = name.trim().ifBlank { entry.name },
-                quotaBytes = quotaBytes,
-                usedBytes = usedBytes,
-                quotaAuto = false,
-                splitMode = mode,
-                splitApps = apps,
-            )
+        val rawRules = routeText.split('\n', ',', ' ', ';').map { it.trim() }.filter { it.isNotEmpty() }
+        val rules = rawRules.map { RouteSplit.normalize(it) ?: run {
+            scope.launch { snackbar.showSnackbar(invalidFmt.replace("%1\$s", it)) }
+            return
+        } }.distinct()
+        val rv = (resetValue.trim().toIntOrNull() ?: 1).coerceIn(1, if (resetPeriod == ResetPeriod.MONTHLY) 31 else 3650)
+        val scheduleChanged = resetPeriod != entry.resetPeriod || rv != entry.resetValue
+        val lastReset = when {
+            resetPeriod == ResetPeriod.NONE -> null
+            scheduleChanged || entry.lastReset == null -> ResetPolicy.initial(resetPeriod, rv, LocalDate.now())?.toString()
+            else -> entry.lastReset
+        }
+        val updated = entry.copy(
+            name = name.trim().ifBlank { entry.name },
+            quotaBytes = quotaBytes,
+            usedBytes = usedBytes,
+            quotaAuto = false,
+            splitMode = mode,
+            splitApps = apps,
+            routeMode = routeMode,
+            routeRules = rules,
+            resetPeriod = resetPeriod,
+            resetValue = rv,
+            lastReset = lastReset,
+            autoDisconnect = autoDisconnect,
         )
+        vm.update(updated.copy(alertLevel = updated.quotaLevel()))
         onClose()
     }
 
@@ -193,6 +226,78 @@ fun TunnelEditScreen(vm: MainViewModel, id: String, snackbar: SnackbarHostState,
                                 }
                             }
                         }
+                    }
+
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    SectionTitle(stringResource(R.string.route_title))
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        val items = listOf(
+                            RouteMode.OFF to R.string.route_off,
+                            RouteMode.INCLUDE to R.string.route_include,
+                            RouteMode.EXCLUDE to R.string.route_exclude,
+                        )
+                        items.forEachIndexed { i, (m, label) ->
+                            SegmentedButton(
+                                selected = routeMode == m,
+                                onClick = { routeMode = m },
+                                shape = SegmentedButtonDefaults.itemShape(i, items.size),
+                                label = { Text(stringResource(label), maxLines = 2) },
+                            )
+                        }
+                    }
+                    Column(Modifier.animateContentSize()) {
+                        AnimatedVisibility(routeMode != RouteMode.OFF, enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    stringResource(if (routeMode == RouteMode.INCLUDE) R.string.route_hint_include else R.string.route_hint_exclude),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                OutlinedTextField(
+                                    value = routeText, onValueChange = { routeText = it },
+                                    label = { Text(stringResource(R.string.route_rules_label)) },
+                                    minLines = 4, maxLines = 10, modifier = Modifier.fillMaxWidth(),
+                                )
+                                Text(
+                                    stringResource(R.string.route_resolve_note),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    SectionTitle(stringResource(R.string.reset_title))
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        val items = listOf(
+                            ResetPeriod.NONE to R.string.reset_off,
+                            ResetPeriod.MONTHLY to R.string.reset_monthly,
+                            ResetPeriod.DAYS to R.string.reset_days,
+                        )
+                        items.forEachIndexed { i, (m, label) ->
+                            SegmentedButton(
+                                selected = resetPeriod == m,
+                                onClick = { resetPeriod = m },
+                                shape = SegmentedButtonDefaults.itemShape(i, items.size),
+                                label = { Text(stringResource(label), maxLines = 2) },
+                            )
+                        }
+                    }
+                    Column(Modifier.animateContentSize()) {
+                        AnimatedVisibility(resetPeriod != ResetPeriod.NONE, enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut()) {
+                            OutlinedTextField(
+                                value = resetValue, onValueChange = { resetValue = it.filter(Char::isDigit).take(4) },
+                                label = { Text(stringResource(if (resetPeriod == ResetPeriod.MONTHLY) R.string.reset_day_of_month else R.string.reset_every_days)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.auto_disconnect), Modifier.weight(1f))
+                        Switch(autoDisconnect, { autoDisconnect = it })
                     }
 
                     Spacer(Modifier.height(12.dp))

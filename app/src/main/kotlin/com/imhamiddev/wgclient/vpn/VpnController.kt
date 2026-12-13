@@ -63,7 +63,7 @@ class VpnController(
         }
         _state.value = VpnState(status = Status.CONNECTING, activeId = entry.id)
         try {
-            val cfg = ConfigBuilder.build(entry)
+            val cfg = ConfigBuilder.build(entry, app.packageName)
             val t = WgTunnel(entry.ifaceName) { s -> onTunnelState(s) }
             backend.setState(t, Tunnel.State.UP, cfg)
             tunnel = t
@@ -137,6 +137,8 @@ class VpnController(
                 sessionRx += dRx
                 sessionTx += dTx
                 store.addUsage(tunnelId, dRx, dTx)
+                store.applyResets()
+                checkQuota(tunnelId)
 
                 val downBps = (dRx / seconds).toLong()
                 val upBps = (dTx / seconds).toLong()
@@ -152,6 +154,17 @@ class VpnController(
                 )
                 if (++tick % 5 == 0) store.flush()
             }
+        }
+    }
+
+    private fun checkQuota(id: String) {
+        val t = store.tunnels.value.firstOrNull { it.id == id } ?: return
+        val level = t.quotaLevel()
+        if (level > t.alertLevel) {
+            store.setAlertLevel(id, level)
+            val stop = t.autoDisconnect && level >= 100
+            Alerts.quota(app, t, level, stop)
+            if (stop) disconnect()
         }
     }
 

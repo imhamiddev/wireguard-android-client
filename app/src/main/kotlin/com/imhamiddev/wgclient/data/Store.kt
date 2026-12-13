@@ -27,6 +27,35 @@ class Store(context: Context) {
         get() = prefs.getString(K_THEME, "system") ?: "system"
         set(v) = prefs.edit().putString(K_THEME, v).apply()
 
+    var autoUpdate: Boolean
+        get() = prefs.getBoolean("auto_update", true)
+        set(v) = prefs.edit().putBoolean("auto_update", v).apply()
+
+    var lastUpdateCheck: Long
+        get() = prefs.getLong("last_update_check", 0L)
+        set(v) = prefs.edit().putLong("last_update_check", v).apply()
+
+    /** Resets the used volume of every tunnel whose reset boundary has passed. */
+    fun applyResets(today: LocalDate = LocalDate.now()) = synchronized(lock) {
+        var changed = false
+        val list = _tunnels.value.map { t ->
+            val b = ResetPolicy.dueBoundary(t, today)
+            if (b != null) {
+                changed = true
+                t.copy(usedBytes = 0L, alertLevel = 0, lastReset = b.toString())
+            } else t
+        }
+        if (changed) {
+            _tunnels.value = list
+            saveTunnels()
+        }
+    }
+
+    fun setAlertLevel(id: String, level: Int) {
+        _tunnels.update { l -> l.map { if (it.id == id) it.copy(alertLevel = level) else it } }
+        dirty = true
+    }
+
     fun upsert(t: TunnelEntry) = synchronized(lock) {
         val list = _tunnels.value.toMutableList()
         val i = list.indexOfFirst { it.id == t.id }

@@ -67,11 +67,19 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.imhamiddev.wgclient.R
+import com.imhamiddev.wgclient.data.ResetPolicy
 import com.imhamiddev.wgclient.data.TunnelEntry
 import com.imhamiddev.wgclient.data.Usage
 import com.imhamiddev.wgclient.data.forDay
 import com.imhamiddev.wgclient.util.Fmt
+import com.imhamiddev.wgclient.vpn.LatencyResult
 import com.imhamiddev.wgclient.vpn.Status
+import com.imhamiddev.wgclient.data.RouteMode
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.rounded.NetworkCheck
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.CircularProgressIndicator
 import com.imhamiddev.wgclient.vpn.VpnState
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -89,6 +97,9 @@ fun HomeScreen(
     val selectedId by vm.selectedId.collectAsStateWithLifecycle()
     val vpn by vm.vpn.collectAsStateWithLifecycle()
     val usage by vm.usage.collectAsStateWithLifecycle()
+    val latencies by vm.latencies.collectAsStateWithLifecycle()
+    val tunnelLatency by vm.tunnelLatency.collectAsStateWithLifecycle()
+    val testing by vm.testing.collectAsStateWithLifecycle()
     val selected = tunnels.firstOrNull { it.id == selectedId } ?: tunnels.firstOrNull()
 
     var askedNotif by rememberSaveable { mutableStateOf(false) }
@@ -112,15 +123,18 @@ fun HomeScreen(
     }
 
     val panel: @Composable (Modifier) -> Unit = { m ->
-        ConnectPanel(selected, vpn, usage, onToggle, m)
+        ConnectPanel(selected, vpn, usage, tunnelLatency, testing, vm::testLatency, onToggle, m)
     }
     val list: @Composable () -> Unit = {
-        ConfigList(tunnels, selected?.id, vpn, usage, vm::select, onEdit, onAdd, if (wide) PaddingValues(16.dp, 8.dp, 16.dp, 96.dp) else PaddingValues(0.dp, 8.dp, 0.dp, 96.dp))
+        ConfigList(tunnels, selected?.id, vpn, latencies, testing, vm::testLatency, vm::select, onEdit, onAdd, if (wide) PaddingValues(16.dp, 8.dp, 16.dp, 96.dp) else PaddingValues(0.dp, 8.dp, 0.dp, 96.dp))
     }
 
     if (wide) {
         Row(Modifier.fillMaxSize().padding(padding)) {
-            Column(Modifier.weight(1f).padding(16.dp)) { panel(Modifier) }
+            Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                UpdateBanner(vm)
+                panel(Modifier)
+            }
             Box(Modifier.weight(1f)) { list() }
         }
     } else {
@@ -133,19 +147,14 @@ fun HomeScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { UpdateBanner(vm) }
             item { panel(Modifier) }
-            item {
-                Text(
-                    stringResource(R.string.configs),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp, start = 4.dp),
-                )
-            }
+            item { ConfigsHeader(testing, vm::testLatency, Modifier.padding(top = 8.dp)) }
             if (tunnels.isEmpty()) item { EmptyState(onAdd) }
             itemsIndexed(tunnels, key = { _, t -> t.id }) { i, t ->
                 ConfigCard(
                     t, t.id == selected?.id, vpn.activeId == t.id && vpn.status == Status.CONNECTED,
-                    { vm.select(t.id) }, { onEdit(t.id) },
+                    latencies[t.id], { vm.select(t.id) }, { onEdit(t.id) },
                     Modifier.staggeredEnter(i).animateItem(),
                 )
             }
@@ -158,21 +167,21 @@ private fun ConfigList(
     tunnels: List<TunnelEntry>,
     selectedId: String?,
     vpn: VpnState,
-    usage: Map<String, Usage>,
+    latencies: Map<String, LatencyResult>,
+    testing: Boolean,
+    onTest: () -> Unit,
     onSelect: (String) -> Unit,
     onEdit: (String) -> Unit,
     onAdd: () -> Unit,
     padding: PaddingValues,
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Text(stringResource(R.string.configs), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp))
-        }
+        item { ConfigsHeader(testing, onTest) }
         if (tunnels.isEmpty()) item { EmptyState(onAdd) }
         itemsIndexed(tunnels, key = { _, t -> t.id }) { i, t ->
             ConfigCard(
                 t, t.id == selectedId, vpn.activeId == t.id && vpn.status == Status.CONNECTED,
-                { onSelect(t.id) }, { onEdit(t.id) },
+                latencies[t.id], { onSelect(t.id) }, { onEdit(t.id) },
                 Modifier.staggeredEnter(i).animateItem(),
             )
         }
@@ -207,6 +216,9 @@ private fun ConnectPanel(
     selected: TunnelEntry?,
     vpn: VpnState,
     usage: Map<String, Usage>,
+    latency: LatencyResult?,
+    testing: Boolean,
+    onTest: () -> Unit,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -276,6 +288,10 @@ private fun ConnectPanel(
                 Sparkline(vpn.downHistory, vpn.upHistory, downColor, upColor, Modifier.fillMaxWidth().height(64.dp))
             }
 
+            AnimatedVisibility(connected, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
+                LatencyChip(latency, testing, onTest)
+            }
+
             if (selected != null) {
                 QuotaSummary(selected, today)
             }
@@ -329,6 +345,13 @@ private fun QuotaSummary(t: TunnelEntry, today: Usage) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        ResetPolicy.nextFor(t, LocalDate.now())?.let { d ->
+            Text(
+                stringResource(R.string.reset_next, Fmt.day(ctx, d.toString(), "MMMd")),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             stringResource(R.string.today) + ": " + Fmt.bytes(ctx, today.total),
             style = MaterialTheme.typography.bodySmall,
@@ -342,6 +365,7 @@ private fun ConfigCard(
     t: TunnelEntry,
     selected: Boolean,
     active: Boolean,
+    latency: LatencyResult?,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     modifier: Modifier = Modifier,
@@ -386,7 +410,68 @@ private fun ConfigCard(
                     Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
             }
+            if (latency != null) LatencyBadge(latency)
             IconButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit_title)) }
         }
+    }
+}
+
+
+@Composable
+private fun ConfigsHeader(testing: Boolean, onTest: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.configs), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        TextButton(onClick = onTest, enabled = !testing) {
+            if (testing) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(Icons.Rounded.NetworkCheck, null, Modifier.size(18.dp))
+            }
+            Spacer(Modifier.size(6.dp))
+            Text(stringResource(if (testing) R.string.latency_testing else R.string.latency_test))
+        }
+    }
+}
+
+@Composable
+private fun latencyColor(r: LatencyResult): Color = when {
+    r.failed -> MaterialTheme.colorScheme.error
+    r.avgMs < 120 -> MaterialTheme.colorScheme.primary
+    r.avgMs < 300 -> Color(0xFFF59E0B)
+    else -> MaterialTheme.colorScheme.error
+}
+
+@Composable
+private fun LatencyBadge(r: LatencyResult) {
+    val c = latencyColor(r)
+    Text(
+        if (r.failed) stringResource(R.string.latency_timeout) else stringResource(R.string.latency_ms, r.avgMs),
+        style = MaterialTheme.typography.labelMedium,
+        color = c,
+        modifier = Modifier.clip(CircleShape).background(c.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
+
+@Composable
+private fun LatencyChip(r: LatencyResult?, testing: Boolean, onTest: () -> Unit) {
+    val c = if (r != null) latencyColor(r) else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier.clip(CircleShape).background(c.copy(alpha = 0.12f)).clickable(enabled = !testing, onClick = onTest)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (testing) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = c)
+        else Icon(Icons.Rounded.NetworkCheck, null, Modifier.size(16.dp), tint = c)
+        Text(
+            when {
+                testing -> stringResource(R.string.latency_testing)
+                r == null -> stringResource(R.string.latency_tap)
+                r.failed -> stringResource(R.string.latency_failed)
+                else -> stringResource(R.string.latency_detail, r.avgMs, r.jitterMs, r.lossPercent)
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = c,
+        )
     }
 }
