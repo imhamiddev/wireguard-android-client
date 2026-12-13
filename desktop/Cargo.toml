@@ -1,0 +1,29 @@
+[package]
+name = "wg-desktop"
+version = "1.0.0"
+edition = "2021"
+description = "WireGuard client for Windows 10/11 (x64), built with Rust + Slint"
+license = "MIT"
+
+[dependencies]
+slint = { version = "1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+ipnet = "2"
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
+
+[target.'cfg(windows)'.dependencies]
+wireguard-nt = "0.5"
+is_elevated = "0.1"
+runas = "1"
+
+[build-dependencies]
+slint-build = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

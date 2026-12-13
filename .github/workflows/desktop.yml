@@ -1,0 +1,66 @@
+name: Desktop (Windows x64)
+
+# Runs only for desktop tags (desktop-v1.2.3) or manually — never on normal
+# pushes, so it does not use CI minutes unless you ask for a desktop build.
+on:
+  push:
+    tags: ["desktop-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  WIREGUARD_NT_VERSION: "0.10.1"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch WireGuard NT driver (signed, official)
+        run: |
+          Invoke-WebRequest "https://download.wireguard.com/wireguard-nt/wireguard-nt-$env:WIREGUARD_NT_VERSION.zip" -OutFile wg-nt.zip
+          Expand-Archive wg-nt.zip -DestinationPath wg-nt
+          Copy-Item wg-nt/wireguard-nt/bin/amd64/wireguard.dll assets/wireguard.dll
+          (Get-Item assets/wireguard.dll).Length
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+
+      - name: Test
+        run: cargo test --release --target x86_64-pc-windows-msvc
+
+      - name: Build
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Package
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/wg-desktop.exe dist/WireGuard-Desktop-x64.exe
+          Compress-Archive dist/WireGuard-Desktop-x64.exe dist/WireGuard-Desktop-x64.zip
+          Get-FileHash dist/WireGuard-Desktop-x64.exe -Algorithm SHA256 | Format-List
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WireGuard-Desktop-x64
+          path: desktop/dist/*
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Desktop ${{ github.ref_name }}
+          files: |
+            desktop/dist/WireGuard-Desktop-x64.exe
+            desktop/dist/WireGuard-Desktop-x64.zip
