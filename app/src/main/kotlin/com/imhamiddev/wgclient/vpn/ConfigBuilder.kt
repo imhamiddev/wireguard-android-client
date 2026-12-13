@@ -51,7 +51,11 @@ object ConfigBuilder {
     private fun resolveRules(rules: List<String>): List<Cidr> {
         val out = LinkedHashSet<Cidr>()
         for (rule in rules) {
-            Cidr.parse(rule)?.let { out.add(it); continue }
+            val literal = Cidr.parse(rule)
+            if (literal != null) {
+                out.add(literal)
+                continue
+            }
             try {
                 for (a in InetAddress.getAllByName(rule)) {
                     val bytes = a.address
