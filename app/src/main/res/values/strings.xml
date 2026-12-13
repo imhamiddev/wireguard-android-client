@@ -142,4 +142,5 @@
     <string name="update_failed">Update failed: %1$s</string>
     <string name="update_auto">Check automatically</string>
     <string name="version_label">Version %1$s</string>
+    <string name="endpoint_label">Endpoint · %1$s</string>
 </resources>

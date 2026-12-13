@@ -12,6 +12,12 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -163,151 +169,137 @@ fun TunnelEditScreen(vm: MainViewModel, id: String, snackbar: SnackbarHostState,
             AppPicker(selected = apps, onChange = { apps = it }, onDone = { picking = false })
         } else {
             Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbar) },
-                topBar = {
-                    TopAppBar(
-                        title = { Text(stringResource(R.string.edit_title)) },
-                        navigationIcon = {
-                            IconButton(onClick = onClose) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
-                            }
-                        },
-                        actions = { TextButton(onClick = ::save) { Text(stringResource(R.string.save)) } },
-                    )
-                },
             ) { inner ->
-                Column(
-                    Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    OutlinedTextField(
-                        value = name, onValueChange = { name = it }, singleLine = true,
-                        label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth(),
+                Column(Modifier.fillMaxSize().padding(inner)) {
+                    ScreenHeader(
+                        title = stringResource(R.string.edit_title),
+                        onBack = onClose,
+                        trailing = { PrimaryChip(stringResource(R.string.save), onClick = ::save) },
                     )
-
-                    SectionTitle(stringResource(R.string.volume))
-                    QuotaEditor(quotaAmount, { quotaAmount = it }, quotaUnit, { quotaUnit = it }, enabled = !unlimited)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.no_limit), Modifier.weight(1f))
-                        Switch(unlimited, { unlimited = it })
-                    }
-
-                    SectionTitle(stringResource(R.string.used_so_far))
-                    QuotaEditor(usedAmount, { usedAmount = it }, usedUnit, { usedUnit = it })
-                    OutlinedButton(onClick = { usedAmount = "0" }) { Text(stringResource(R.string.reset_usage)) }
-
-                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                    SectionTitle(stringResource(R.string.split_tunnel))
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        val items = listOf(
-                            SplitMode.OFF to R.string.split_off,
-                            SplitMode.INCLUDE to R.string.split_include,
-                            SplitMode.EXCLUDE to R.string.split_exclude,
-                        )
-                        items.forEachIndexed { i, (m, label) ->
-                            SegmentedButton(
-                                selected = mode == m,
-                                onClick = { mode = m },
-                                shape = SegmentedButtonDefaults.itemShape(i, items.size),
-                                label = { Text(stringResource(label), maxLines = 2) },
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                            .padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 28.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        WgCard {
+                            WgField(
+                                value = name, onValueChange = { name = it }, singleLine = true,
+                                label = stringResource(R.string.name), modifier = Modifier.fillMaxWidth(),
                             )
                         }
-                    }
-                    Column(Modifier.animateContentSize()) {
-                        AnimatedVisibility(mode != SplitMode.OFF, enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(
-                                    stringResource(if (mode == SplitMode.INCLUDE) R.string.split_include_hint else R.string.split_exclude_hint),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+
+                        WgCard {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                SectionTitle(stringResource(R.string.volume))
+                                QuotaEditor(quotaAmount, { quotaAmount = it }, quotaUnit, { quotaUnit = it }, enabled = !unlimited)
+                                SwitchRow(stringResource(R.string.no_limit), unlimited) { unlimited = it }
+                            }
+                        }
+
+                        WgCard {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                SectionTitle(stringResource(R.string.used_so_far))
+                                QuotaEditor(usedAmount, { usedAmount = it }, usedUnit, { usedUnit = it })
+                                OutlinedButton(onClick = { usedAmount = "0" }) { Text(stringResource(R.string.reset_usage)) }
+                            }
+                        }
+
+                        WgCard {
+                            Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                SectionTitle(stringResource(R.string.split_tunnel))
+                                Segmented(
+                                    items = listOf(
+                                        SplitMode.OFF to stringResource(R.string.split_off),
+                                        SplitMode.INCLUDE to stringResource(R.string.split_include),
+                                        SplitMode.EXCLUDE to stringResource(R.string.split_exclude),
+                                    ),
+                                    selected = mode,
+                                    onSelect = { mode = it },
                                 )
-                                Button(onClick = { picking = true }) {
-                                    Text(stringResource(R.string.choose_apps, apps.size))
+                                AnimatedVisibility(mode != SplitMode.OFF, enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut()) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Text(
+                                            stringResource(if (mode == SplitMode.INCLUDE) R.string.split_include_hint else R.string.split_exclude_hint),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Button(onClick = { picking = true }) {
+                                            Text(stringResource(R.string.choose_apps, apps.size))
+                                        }
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                    SectionTitle(stringResource(R.string.route_title))
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        val items = listOf(
-                            RouteMode.OFF to R.string.route_off,
-                            RouteMode.INCLUDE to R.string.route_include,
-                            RouteMode.EXCLUDE to R.string.route_exclude,
-                        )
-                        items.forEachIndexed { i, (m, label) ->
-                            SegmentedButton(
-                                selected = routeMode == m,
-                                onClick = { routeMode = m },
-                                shape = SegmentedButtonDefaults.itemShape(i, items.size),
-                                label = { Text(stringResource(label), maxLines = 2) },
-                            )
-                        }
-                    }
-                    Column(Modifier.animateContentSize()) {
-                        AnimatedVisibility(routeMode != RouteMode.OFF, enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(
-                                    stringResource(if (routeMode == RouteMode.INCLUDE) R.string.route_hint_include else R.string.route_hint_exclude),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        WgCard {
+                            Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                SectionTitle(stringResource(R.string.route_title))
+                                Segmented(
+                                    items = listOf(
+                                        RouteMode.OFF to stringResource(R.string.route_off),
+                                        RouteMode.INCLUDE to stringResource(R.string.route_include),
+                                        RouteMode.EXCLUDE to stringResource(R.string.route_exclude),
+                                    ),
+                                    selected = routeMode,
+                                    onSelect = { routeMode = it },
                                 )
-                                OutlinedTextField(
-                                    value = routeText, onValueChange = { routeText = it },
-                                    label = { Text(stringResource(R.string.route_rules_label)) },
-                                    minLines = 4, maxLines = 10, modifier = Modifier.fillMaxWidth(),
-                                )
-                                Text(
-                                    stringResource(R.string.route_resolve_note),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                                AnimatedVisibility(routeMode != RouteMode.OFF, enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut()) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Text(
+                                            stringResource(if (routeMode == RouteMode.INCLUDE) R.string.route_hint_include else R.string.route_hint_exclude),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        WgField(
+                                            value = routeText, onValueChange = { routeText = it },
+                                            label = stringResource(R.string.route_rules_label),
+                                            minLines = 4, maxLines = 10, modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        Text(
+                                            stringResource(R.string.route_resolve_note),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
                             }
                         }
-                    }
 
-                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                    SectionTitle(stringResource(R.string.reset_title))
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        val items = listOf(
-                            ResetPeriod.NONE to R.string.reset_off,
-                            ResetPeriod.MONTHLY to R.string.reset_monthly,
-                            ResetPeriod.DAYS to R.string.reset_days,
-                        )
-                        items.forEachIndexed { i, (m, label) ->
-                            SegmentedButton(
-                                selected = resetPeriod == m,
-                                onClick = { resetPeriod = m },
-                                shape = SegmentedButtonDefaults.itemShape(i, items.size),
-                                label = { Text(stringResource(label), maxLines = 2) },
-                            )
+                        WgCard {
+                            Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                SectionTitle(stringResource(R.string.reset_title))
+                                Segmented(
+                                    items = listOf(
+                                        ResetPeriod.NONE to stringResource(R.string.reset_off),
+                                        ResetPeriod.MONTHLY to stringResource(R.string.reset_monthly),
+                                        ResetPeriod.DAYS to stringResource(R.string.reset_days),
+                                    ),
+                                    selected = resetPeriod,
+                                    onSelect = { resetPeriod = it },
+                                )
+                                AnimatedVisibility(resetPeriod != ResetPeriod.NONE, enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut()) {
+                                    WgField(
+                                        value = resetValue, onValueChange = { resetValue = it.filter(Char::isDigit).take(4) },
+                                        label = stringResource(if (resetPeriod == ResetPeriod.MONTHLY) R.string.reset_day_of_month else R.string.reset_every_days),
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                SwitchRow(stringResource(R.string.auto_disconnect), autoDisconnect) { autoDisconnect = it }
+                            }
                         }
-                    }
-                    Column(Modifier.animateContentSize()) {
-                        AnimatedVisibility(resetPeriod != ResetPeriod.NONE, enter = fadeIn() + slideInVertically { -it / 4 }, exit = fadeOut()) {
-                            OutlinedTextField(
-                                value = resetValue, onValueChange = { resetValue = it.filter(Char::isDigit).take(4) },
-                                label = { Text(stringResource(if (resetPeriod == ResetPeriod.MONTHLY) R.string.reset_day_of_month else R.string.reset_every_days)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.auto_disconnect), Modifier.weight(1f))
-                        Switch(autoDisconnect, { autoDisconnect = it })
-                    }
 
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedButton(
-                        onClick = { confirmDelete = true },
-                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) {
-                        Icon(Icons.Rounded.Delete, null)
-                        Spacer(Modifier.size(8.dp))
-                        Text(stringResource(R.string.delete))
+                        OutlinedButton(
+                            onClick = { confirmDelete = true },
+                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        ) {
+                            Icon(Icons.Rounded.Delete, null)
+                            Spacer(Modifier.size(8.dp))
+                            Text(stringResource(R.string.delete))
+                        }
                     }
                 }
             }
@@ -317,6 +309,8 @@ fun TunnelEditScreen(vm: MainViewModel, id: String, snackbar: SnackbarHostState,
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.delete_confirm)) },
             text = { Text(entry.name) },
             confirmButton = {
@@ -331,7 +325,26 @@ fun TunnelEditScreen(vm: MainViewModel, id: String, snackbar: SnackbarHostState,
 
 @Composable
 private fun SectionTitle(text: String) =
-    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.tertiary)
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        WgSwitch(checked, onChange)
+    }
+}
+
+@Composable
+private fun PrimaryChip(label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.height(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+            .clickable(onClick = onClick).padding(horizontal = 20.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+    }
+}
 
 private data class AppInfo(val label: String, val pkg: String)
 
@@ -354,31 +367,34 @@ private fun AppPicker(selected: Set<String>, onChange: (Set<String>) -> Unit, on
     val filtered = remember(apps, query) {
         if (query.isBlank()) apps else apps.filter { it.label.contains(query, true) || it.pkg.contains(query, true) }
     }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.choose_apps, selected.size)) },
-                navigationIcon = {
-                    IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
-                },
-                actions = { TextButton(onClick = onDone) { Text(stringResource(R.string.done)) } },
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { inner ->
+        Column(Modifier.fillMaxSize().padding(inner)) {
+            ScreenHeader(
+                title = stringResource(R.string.choose_apps, selected.size),
+                onBack = onDone,
+                trailing = { PrimaryChip(stringResource(R.string.done), onClick = onDone) },
             )
-        },
-    ) { inner ->
-        Column(Modifier.padding(inner)) {
-            OutlinedTextField(
+            WgField(
                 value = query, onValueChange = { query = it }, singleLine = true,
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                placeholder = { Text(stringResource(R.string.search_apps)) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                placeholder = stringResource(R.string.search_apps),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
             )
-            LazyColumn(Modifier.fillMaxSize()) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, top = 6.dp, end = 20.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 items(filtered, key = { it.pkg }) { a ->
                     val checked = a.pkg in selected
+                    val shape = RoundedCornerShape(22.dp)
                     Row(
                         Modifier.fillMaxWidth()
+                            .clip(shape)
+                            .background(if (checked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.40f) else MaterialTheme.colorScheme.surfaceContainer)
+                            .border(1.dp, if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape)
                             .clickable { onChange(if (checked) selected - a.pkg else selected + a.pkg) }
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AppIcon(a.pkg)
@@ -386,7 +402,15 @@ private fun AppPicker(selected: Set<String>, onChange: (Set<String>) -> Unit, on
                             Text(a.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
                             Text(a.pkg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                         }
-                        Checkbox(checked, onCheckedChange = { onChange(if (it) selected + a.pkg else selected - a.pkg) })
+                        Checkbox(
+                            checked,
+                            onCheckedChange = { onChange(if (it) selected + a.pkg else selected - a.pkg) },
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = MaterialTheme.colorScheme.primary,
+                                checkmarkColor = MaterialTheme.colorScheme.onPrimary,
+                                uncheckedColor = MaterialTheme.colorScheme.outline,
+                            ),
+                        )
                     }
                 }
             }

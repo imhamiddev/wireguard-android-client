@@ -2,7 +2,13 @@ package com.imhamiddev.wgclient.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -63,8 +69,16 @@ fun AddConfigHost(vm: MainViewModel, showSheet: Boolean, onDismissSheet: () -> U
     }
 
     if (showSheet) {
-        ModalBottomSheet(onDismissRequest = onDismissSheet, sheetState = rememberModalBottomSheetState()) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+        ModalBottomSheet(
+            onDismissRequest = onDismissSheet,
+            sheetState = rememberModalBottomSheetState(),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
+        ) {
+            Column(
+                Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 SheetItem(Icons.Rounded.QrCodeScanner, stringResource(R.string.scan_qr)) {
                     onDismissSheet()
                     scanLauncher.launch(
@@ -97,12 +111,24 @@ fun AddConfigHost(vm: MainViewModel, showSheet: Boolean, onDismissSheet: () -> U
 
 @Composable
 private fun SheetItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(label, style = MaterialTheme.typography.titleMedium) },
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
-        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
-    )
+    val shape = RoundedCornerShape(26.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconWell(icon, tint = MaterialTheme.colorScheme.tertiary, container = MaterialTheme.colorScheme.background, size = 46.dp)
+        Text(
+            label,
+            Modifier.padding(start = 14.dp),
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
 }
 
 @Composable
@@ -111,10 +137,12 @@ private fun PasteDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     val clipboard = LocalClipboardManager.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(stringResource(R.string.paste_config)) },
         text = {
             Column {
-                OutlinedTextField(
+                WgField(
                     value = text, onValueChange = { text = it },
                     minLines = 6, maxLines = 10, modifier = Modifier.fillMaxWidth(),
                 )
@@ -144,12 +172,14 @@ private fun ImportDialog(d: ImportDraft, onDismiss: () -> Unit, onConfirm: (Stri
     }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(stringResource(R.string.import_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
+                WgField(
                     value = name, onValueChange = { name = it }, singleLine = true,
-                    label = { Text(stringResource(R.string.name)) }, modifier = Modifier.fillMaxWidth(),
+                    label = stringResource(R.string.name), modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.volume), style = MaterialTheme.typography.titleSmall)
@@ -164,7 +194,7 @@ private fun ImportDialog(d: ImportDraft, onDismiss: () -> Unit, onConfirm: (Stri
                     Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(stringResource(R.string.no_limit), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    Switch(unlimited, { unlimited = it })
+                    WgSwitch(unlimited, { unlimited = it })
                 }
             }
         },

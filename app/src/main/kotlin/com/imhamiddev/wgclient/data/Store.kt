@@ -24,7 +24,7 @@ class Store(context: Context) {
     val usage: StateFlow<Map<String, Usage>> = _usage.asStateFlow()
 
     var themeMode: String
-        get() = prefs.getString(K_THEME, "system") ?: "system"
+        get() = prefs.getString(K_THEME, "dark") ?: "dark"
         set(v) = prefs.edit().putString(K_THEME, v).apply()
 
     var autoUpdate: Boolean

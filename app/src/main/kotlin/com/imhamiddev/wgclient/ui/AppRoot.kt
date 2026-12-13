@@ -1,5 +1,6 @@
 package com.imhamiddev.wgclient.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -10,24 +11,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,35 +25,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.imhamiddev.wgclient.R
 
-private enum class Tab(val label: Int) {
-    HOME(R.string.nav_home), USAGE(R.string.nav_usage), SETTINGS(R.string.nav_settings)
-}
-
-private fun Tab.icon() = when (this) {
-    Tab.HOME -> Icons.Rounded.Home
-    Tab.USAGE -> Icons.Rounded.BarChart
-    Tab.SETTINGS -> Icons.Rounded.Settings
-}
+/** Top-level destinations. HOME is the connect screen; the others slide in over it. */
+enum class Route { HOME, CONFIGS, USAGE, SETTINGS }
 
 @Composable
 fun AppRoot(vm: MainViewModel) {
     val ctx = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
-    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    var route by rememberSaveable { mutableStateOf(Route.HOME) }
     var editId by rememberSaveable { mutableStateOf<String?>(null) }
     var showSheet by rememberSaveable { mutableStateOf(false) }
-    val tunnels by vm.tunnels.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         vm.messages.collect { m ->
             snackbar.showSnackbar(ctx.getString(m.resId, *m.args.toTypedArray()))
         }
     }
+
+    BackHandler(enabled = route != Route.HOME && editId == null) { route = Route.HOME }
 
     AnimatedContent(
         targetState = editId,
@@ -81,53 +60,36 @@ fun AppRoot(vm: MainViewModel) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 720.dp
                 Scaffold(
+                    containerColor = MaterialTheme.colorScheme.background,
                     snackbarHost = { SnackbarHost(snackbar) },
-                    bottomBar = {
-                        if (!wide) NavigationBar {
-                            Tab.entries.forEach { t ->
-                                NavigationBarItem(
-                                    selected = tab == t, onClick = { tab = t },
-                                    icon = { Icon(t.icon(), null) }, label = { Text(stringResource(t.label)) },
-                                )
-                            }
-                        }
-                    },
-                    floatingActionButton = {
-                        if (tab == Tab.HOME && tunnels.isNotEmpty()) {
-                            ExtendedFloatingActionButton(
-                                onClick = { showSheet = true },
-                                icon = { Icon(Icons.Rounded.Add, null) },
-                                text = { Text(stringResource(R.string.add_config)) },
-                            )
-                        }
-                    },
                 ) { inner ->
-                    Row(Modifier.fillMaxSize()) {
-                        if (wide) NavigationRail(Modifier.padding(top = inner.calculateTopPadding())) {
-                            Tab.entries.forEach { t ->
-                                NavigationRailItem(
-                                    selected = tab == t, onClick = { tab = t },
-                                    icon = { Icon(t.icon(), null) }, label = { Text(stringResource(t.label)) },
-                                )
+                    AnimatedContent(
+                        targetState = route,
+                        modifier = Modifier.fillMaxSize(),
+                        transitionSpec = {
+                            if (targetState == Route.HOME) {
+                                fadeIn(tween(240)) togetherWith (slideOutHorizontally(tween(260)) { it / 6 } + fadeOut(tween(160)))
+                            } else {
+                                (slideInHorizontally(tween(280)) { it / 6 } + fadeIn(tween(260))) togetherWith fadeOut(tween(140))
                             }
-                        }
-                        AnimatedContent(
-                            targetState = tab,
-                            modifier = Modifier.weight(1f),
-                            transitionSpec = {
-                                (fadeIn(tween(260)) + slideInVertically(tween(260)) { it / 24 }) togetherWith fadeOut(tween(120))
-                            },
-                            label = "tab",
-                        ) { t ->
-                            val pad = PaddingValues(
-                                top = inner.calculateTopPadding(),
-                                bottom = inner.calculateBottomPadding(),
+                        },
+                        label = "route-screen",
+                    ) { r ->
+                        val pad = PaddingValues(
+                            top = inner.calculateTopPadding(),
+                            bottom = inner.calculateBottomPadding(),
+                        )
+                        val back = { route = Route.HOME }
+                        when (r) {
+                            Route.HOME -> HomeScreen(
+                                vm, wide, { editId = it }, { showSheet = true }, { route = it }, pad,
                             )
-                            when (t) {
-                                Tab.HOME -> HomeScreen(vm, wide, { editId = it }, { showSheet = true }, pad)
-                                Tab.USAGE -> UsageScreen(vm, pad)
-                                Tab.SETTINGS -> SettingsScreen(vm, pad)
-                            }
+                            Route.CONFIGS -> ConfigsScreen(
+                                vm, pad, onBack = back, onEdit = { editId = it },
+                                onAdd = { showSheet = true }, onPicked = back,
+                            )
+                            Route.USAGE -> UsageScreen(vm, pad, back)
+                            Route.SETTINGS -> SettingsScreen(vm, pad, back)
                         }
                     }
                 }

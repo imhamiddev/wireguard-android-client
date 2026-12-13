@@ -94,8 +94,8 @@ To sign releases with your own key, add these repository secrets: `KEYSTORE_BASE
 
 ## Licenses
 
-This project is released under the [MIT License](./LICENSE). The Vazirmatn font is licensed under the SIL OFL 1.1
-(see [`FONT-LICENSE-Vazirmatn-OFL.txt`](./FONT-LICENSE-Vazirmatn-OFL.txt)). WireGuard is a registered trademark of
+This project is released under the [MIT License](./LICENSE). The Vazirmatn and Poppins fonts are licensed under the SIL OFL 1.1
+(see [`FONT-LICENSE-Vazirmatn-OFL.txt`](./FONT-LICENSE-Vazirmatn-OFL.txt) and [`FONT-LICENSE-Poppins-OFL.txt`](./FONT-LICENSE-Poppins-OFL.txt)). WireGuard is a registered trademark of
 Jason A. Donenfeld.
 
 <p align="center">
